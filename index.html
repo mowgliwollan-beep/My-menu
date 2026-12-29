@@ -6,10 +6,12 @@
   <meta name="theme-color" content="#090a20">
   <title>EL CASA — Catalogue</title>
 
+  <!-- À MODIFIER : titre affiché dans l’onglet du navigateur -->
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
   <style>
     :root {
+      /* À MODIFIER : couleurs principales du site */
       --bg: #090a20;
       --panel: #141632;
       --pink: #ff43c8;
@@ -31,10 +33,7 @@
         linear-gradient(150deg, #090a20, #111332 60%, #090a20);
     }
 
-    header {
-      padding: 24px 18px 14px;
-      text-align: center;
-    }
+    header { padding: 24px 18px 14px; text-align: center; }
 
     header h1 {
       margin: 0;
@@ -70,6 +69,7 @@
     nav button.active { border-color: var(--blue); color: var(--blue); }
 
     main { max-width: 720px; margin: auto; padding: 12px 16px 40px; }
+
     .product, .cart-row {
       margin: 12px 0;
       padding: 16px;
@@ -90,6 +90,7 @@
     .product h2 { margin: 0 0 6px; }
     .muted { color: var(--muted); }
     .pack-list { display: grid; gap: 9px; margin-top: 14px; }
+
     .pack-row {
       display: grid;
       grid-template-columns: 1fr auto auto;
@@ -98,6 +99,7 @@
     }
 
     .pack-price { color: var(--blue); white-space: nowrap; }
+
     .add-button {
       color: #090a20;
       border: 0;
@@ -147,6 +149,7 @@
 
 <body>
   <header>
+    <!-- À MODIFIER : nom affiché en haut de la page -->
     <h1>EL CASA</h1>
     <p>Catalogue de produits</p>
   </header>
@@ -163,26 +166,111 @@
 
   <script>
     /*
-      MODIFIE LES PRODUITS ICI.
-      - name : nom affiché du produit
-      - pack.name : texte affiché sur le bouton du pack
-      - pack.grams : poids en grammes (nombre)
-      - pack.price : prix du pack
-      - pack.image : chemin facultatif vers une image dans le dépôt
+    ============================================================
+    RÉGLAGES À MODIFIER
+    ============================================================
+
+    1. Devise :
+       Remplacer "EUR" par le code voulu, par exemple "CHF".
+       Utiliser un code ISO valide de devise.
+
+    2. Contact Signal :
+       Modifier CONTACT_SIGNAL ci-dessous.
+       Le site prépare le texte et ouvre le menu de partage.
+       Le client doit choisir Signal et sélectionner le contact lui-même.
+       Une page web ne peut pas envoyer directement un message Signal.
+
+    3. Produits et packs :
+       Pour chaque produit, modifier :
+       - id          : identifiant unique, sans espaces
+       - name        : nom affiché (ex. "Or 18 k")
+       - description : texte facultatif sous le nom
+       - packs       : liste des formats proposés
+
+    4. Pour chaque pack, modifier :
+       - id    : identifiant unique pour ce pack
+       - name  : nom affiché sur le site
+       - grams : quantité de grammes dans le pack
+       - price : prix d’un pack
+       - image : chemin de l’image, ou "" s’il n’y en a pas
+
+    5. Images :
+       Déposer les fichiers dans le dossier images du dépôt.
+       Exemple : images/or-1-5g.jpg
+       Respecter exactement le nom du fichier, les majuscules et l’extension.
     */
+
+    // À MODIFIER : devise affichée pour les prix.
+    var DEVISE = "EUR";
+
+    // À MODIFIER : compte Signal indiqué dans le texte de commande.
+    // Ce champ ne déclenche pas l’envoi automatique du message.
+    var CONTACT_SIGNAL = "@KASA.92";
+
+    // À MODIFIER : remplace les noms, poids, prix et images d’exemple.
     var PRODUITS = [
       {
         id: "or",
         name: "Or 18 k",
         description: "Choisissez un pack et sa quantité.",
         packs: [
-          { id: "or-1-5g", name: "Pack 1,5 g", grams: 1.5, price: 150, image: "" },
-          { id: "or-3g",   name: "Pack 3 g",   grams: 3,   price: 300, image: "" },
-          { id: "or-5g",   name: "Pack 5 g",   grams: 5,   price: 500, image: "" },
-          { id: "or-10g",  name: "Pack 10 g",  grams: 10,  price: 1000, image: "" },
-          { id: "or-50g",  name: "Pack 50 g",  grams: 50,  price: 5000, image: "" }
+          {
+            id: "or-1-5g",
+            name: "Pack 1,5 g",
+            grams: 1.5,
+            price: 150,
+            image: "images/or-1-5g.jpg"
+          },
+          {
+            id: "or-3g",
+            name: "Pack 3 g",
+            grams: 3,
+            price: 300,
+            image: "images/or-3g.jpg"
+          },
+          {
+            id: "or-5g",
+            name: "Pack 5 g",
+            grams: 5,
+            price: 500,
+            image: ""
+          },
+          {
+            id: "or-10g",
+            name: "Pack 10 g",
+            grams: 10,
+            price: 1000,
+            image: ""
+          },
+          {
+            id: "or-50g",
+            name: "Pack 50 g",
+            grams: 50,
+            price: 5000,
+            image: ""
+          }
         ]
       }
+
+      /*
+      À MODIFIER : pour ajouter un autre produit, ajoute un objet ici,
+      séparé du précédent par une virgule. Exemple de structure :
+
+      ,{
+        id: "argent",
+        name: "Argent",
+        description: "Texte facultatif.",
+        packs: [
+          {
+            id: "argent-10g",
+            name: "Pack 10 g",
+            grams: 10,
+            price: 25,
+            image: "images/argent-10g.jpg"
+          }
+        ]
+      }
+      */
     ];
 
     var cart = {};
@@ -192,7 +280,7 @@
     function formatPrice(price) {
       return new Intl.NumberFormat("fr-FR", {
         style: "currency",
-        currency: "EUR"
+        currency: DEVISE
       }).format(price);
     }
 
@@ -201,14 +289,16 @@
     }
 
     function findPack(productId, packId) {
-      var product;
-      var pack;
+      var product = null;
+      var pack = null;
+
       for (var i = 0; i < PRODUITS.length; i++) {
         if (PRODUITS[i].id === productId) {
           product = PRODUITS[i];
           break;
         }
       }
+
       if (!product) return null;
 
       for (var j = 0; j < product.packs.length; j++) {
@@ -217,6 +307,7 @@
           break;
         }
       }
+
       if (!pack) return null;
       return { product: product, pack: pack };
     }
@@ -248,6 +339,7 @@
             var row = document.createElement("div");
             row.className = "pack-row";
 
+            // À MODIFIER : le poids du texte vient de pack.grams.
             var label = document.createElement("span");
             label.textContent = pack.name + " — " + formatGrams(pack.grams);
 
@@ -263,17 +355,20 @@
               addToCart(currentProduct.id, pack.id);
             });
 
-            row.appendChild(label);
-            row.appendChild(price);
-
+            // À MODIFIER : image facultative du pack.
             if (pack.image) {
               var image = document.createElement("img");
               image.src = pack.image;
               image.alt = currentProduct.name + " — " + pack.name;
-              image.onerror = function () { image.hidden = true; };
-              row.insertBefore(image, label);
+              image.onerror = function () {
+                image.hidden = true;
+                console.warn("Image introuvable :", pack.image);
+              };
+              row.appendChild(image);
             }
 
+            row.appendChild(label);
+            row.appendChild(price);
             row.appendChild(add);
             packs.appendChild(row);
           })(product, product.packs[j]);
@@ -325,6 +420,7 @@
         var pack = found.pack;
         var quantity = cart[key];
         var subtotal = pack.price * quantity;
+
         total += subtotal;
         count += quantity;
 
@@ -333,8 +429,12 @@
 
         var details = document.createElement("div");
         details.textContent = product.name + " — " + pack.name;
+
         var small = document.createElement("small");
-        small.textContent = formatGrams(pack.grams) + " par pack · Sous-total : " + formatPrice(subtotal);
+        small.textContent =
+          formatGrams(pack.grams) + " par pack · Sous-total : " +
+          formatPrice(subtotal);
+
         details.appendChild(small);
 
         var controls = document.createElement("div");
@@ -397,7 +497,11 @@
       var keys = Object.keys(cart);
       if (keys.length === 0) return;
 
-      var lines = ["Commande EL CASA", "Destinataire : @KASA.92", ""];
+      var lines = [
+        "Commande EL CASA",
+        "Destinataire : " + CONTACT_SIGNAL,
+        ""
+      ];
       var total = 0;
 
       for (var i = 0; i < keys.length; i++) {
@@ -412,8 +516,9 @@
         total += subtotal;
 
         lines.push(
-          product.name + " — " + pack.name + " (" + formatGrams(pack.grams) + ") × " +
-          quantity + " : " + formatPrice(subtotal)
+          product.name + " — " + pack.name + " (" +
+          formatGrams(pack.grams) + ") × " + quantity +
+          " : " + formatPrice(subtotal)
         );
       }
 
@@ -422,9 +527,15 @@
 
       var orderText = lines.join("\n");
 
+      // Le menu de partage permet au client de choisir Signal.
+      // Le site ne peut pas sélectionner le contact ni envoyer le message à sa place.
       if (navigator.share) {
-        navigator.share({ title: "Commande EL CASA", text: orderText })
-          .catch(function () { copyOrder(orderText); });
+        navigator.share({
+          title: "Commande EL CASA",
+          text: orderText
+        }).catch(function () {
+          copyOrder(orderText);
+        });
       } else {
         copyOrder(orderText);
       }
@@ -433,7 +544,7 @@
     function copyOrder(text) {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(function () {
-          alert("Commande copiée. Collez-la dans Signal et choisissez @KASA.92.");
+          alert("Commande copiée. Collez-la dans Signal et choisissez " + CONTACT_SIGNAL + ".");
         }).catch(function () {
           window.prompt("Copiez le texte de commande :", text);
         });
