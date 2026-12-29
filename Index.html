@@ -1,1 +1,453 @@
 
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#170d30">
+  <title>EL CASA — Métaux précieux</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px;
+      background: #170d30;
+      color: #fff4f8;
+      font: 16px Arial, sans-serif;
+    }
+
+    .contenu {
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    header {
+      padding: 34px 16px;
+      margin-bottom: 28px;
+      border: 2px solid #ff4fa3;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #32145b, #172d66);
+      box-shadow: 0 0 18px #ff4fa388, 0 0 28px #35d9ff55;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0;
+      color: #ff75b9;
+      font-size: clamp(2.2rem, 10vw, 4rem);
+      letter-spacing: 0.12em;
+      text-shadow: 3px 3px 0 #54216e, 0 0 16px #ff4fa3;
+    }
+
+    header p {
+      margin: 12px 0 0;
+      color: #72e8ff;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    h2 {
+      margin-top: 28px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #72e8ff88;
+      color: #72e8ff;
+    }
+
+    .produit,
+    .article-panier {
+      margin: 14px 0;
+      padding: 16px;
+      border: 1px solid #ff75b955;
+      border-radius: 10px;
+      background: #24113e;
+    }
+
+    .produit h3 {
+      margin-top: 0;
+      color: #ff87c4;
+    }
+
+    .description,
+    .info-prix {
+      color: #e4d9f2;
+      line-height: 1.5;
+    }
+
+    .prix-actuel {
+      margin: 12px 0;
+      color: #72e8ff;
+      font-weight: bold;
+    }
+
+    label {
+      display: block;
+      margin: 12px 0 6px;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      max-width: 220px;
+      padding: 11px;
+      border: 1px solid #72e8ff;
+      border-radius: 7px;
+      background: #170d30;
+      color: white;
+      font: inherit;
+    }
+
+    button {
+      padding: 11px 14px;
+      border: 1px solid #72e8ff;
+      border-radius: 8px;
+      background: #153d66;
+      color: white;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .ajouter {
+      margin-top: 12px;
+    }
+
+    .ligne-panier {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid #ff75b955;
+    }
+
+    .supprimer {
+      padding: 6px 10px;
+      border-color: #ff75b9;
+    }
+
+    #total {
+      margin-top: 18px;
+      color: #72e8ff;
+      font-size: 1.15rem;
+      font-weight: bold;
+      text-align: right;
+    }
+
+    #partager {
+      display: block;
+      width: 100%;
+      margin-top: 18px;
+      padding: 14px;
+      box-shadow: 0 0 14px #35d9ff77;
+      font-weight: bold;
+    }
+
+    #partager:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
+    #message {
+      min-height: 1.4em;
+      color: #72e8ff;
+      text-align: center;
+    }
+
+    footer {
+      margin-top: 30px;
+      color: #cbb9db;
+      text-align: center;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="contenu">
+    <header>
+      <h1>EL CASA</h1>
+      <p>produit</p>
+    </header>
+
+    <p>Choisissez un produit et indiquez la quantité souhaitée en grammes.</p>
+
+    <section>
+      <h2>Nos produits</h2>
+      <div id="liste-produits"></div>
+    </section>
+
+    <section aria-labelledby="titre-panier">
+      <h2 id="titre-panier">Votre panier</h2>
+      <div id="contenu-panier"></div>
+      <p id="panier-vide">Votre panier est vide.</p>
+      <div id="total">Total : 0,00 €</div>
+      <button id="partager" type="button" disabled>
+        Préparer la commande pour Signal
+      </button>
+      <p id="message" aria-live="polite"></p>
+    </section>
+
+    <footer>Merci de votre visite !</footer>
+  </main>
+
+  <script>
+    /*
+      Remplace les prix à 0 par tes tarifs.
+      Les paliers indiquent le minimum de grammes nécessaire
+      pour appliquer le prix correspondant par gramme.
+    */
+    const produits = [
+      {
+        nom: "Frozen",
+        description: "Or fin — indique ici les détails du produit.",
+        paliers: [
+          { minimumGrammes: 0.01, prixParGramme: 14€ },
+          { minimumGrammes:10 , prixParGramme: 12€ },
+          { minimumGrammes: 50, prixParGramme: 8.4€}
+        ]
+      },
+      {
+        nom: "Californienne",
+        description: "Argent fin — indique ici les détails du produit.",
+        paliers: [
+          { minimumGrammes: 0.01, prixParGramme: 16.66€},
+          { minimumGrammes: , prixParGramme: 0 },
+          { minimumGrammes: 10, prixParGramme: 14€ }
+        ]
+      }
+    ];
+
+    // Le panier conserve la quantité en grammes pour chaque produit.
+    const panier = {};
+
+    const listeProduits = document.getElementById("liste-produits");
+    const contenuPanier = document.getElementById("contenu-panier");
+    const panierVide = document.getElementById("panier-vide");
+    const totalElement = document.getElementById("total");
+    const boutonPartager = document.getElementById("partager");
+    const messageElement = document.getElementById("message");
+
+    function formaterPrix(montant) {
+      return montant.toLocaleString("fr-FR", {
+        style: "currency",
+        currency: "EUR"
+      });
+    }
+
+    function obtenirPalier(produit, grammes) {
+      const paliersAdmissibles = produit.paliers
+        .filter(palier => grammes >= palier.minimumGrammes)
+        .sort((a, b) => b.minimumGrammes - a.minimumGrammes);
+
+      return paliersAdmissibles[0] || null;
+    }
+
+    function afficherProduits() {
+      produits.forEach((produit, index) => {
+        const carte = document.createElement("article");
+        carte.className = "produit";
+
+        const titre = document.createElement("h3");
+        titre.textContent = produit.nom;
+
+        const description = document.createElement("p");
+        description.className = "description";
+        description.textContent = produit.description;
+
+        const listeTarifs = document.createElement("p");
+        listeTarifs.className = "info-prix";
+        listeTarifs.textContent =
+          "Tarifs par gramme : " +
+          produit.paliers
+            .slice()
+            .sort((a, b) => a.minimumGrammes - b.minimumGrammes)
+            .map(palier =>
+              "à partir de " + palier.minimumGrammes + " g : " +
+              formaterPrix(palier.prixParGramme) + "/g"
+            )
+            .join(" · ");
+
+        const label = document.createElement("label");
+        label.htmlFor = "grammes-" + index;
+        label.textContent = "Quantité en grammes :";
+
+        const saisie = document.createElement("input");
+        saisie.id = "grammes-" + index;
+        saisie.type = "number";
+        saisie.min = "0.01";
+        saisie.step = "0.01";
+        saisie.inputMode = "decimal";
+        saisie.placeholder = "Ex. 2,5";
+
+        const apercu = document.createElement("p");
+        apercu.className = "prix-actuel";
+        apercu.textContent = "Saisissez une quantité pour voir le prix.";
+
+        saisie.addEventListener("input", () => {
+          const grammes = Number(saisie.value);
+          const palier = obtenirPalier(produit, grammes);
+
+          if (!grammes || grammes <= 0) {
+            apercu.textContent = "Saisissez une quantité pour voir le prix.";
+          } else if (!palier) {
+            apercu.textContent = "Aucun tarif n’est configuré pour cette quantité.";
+          } else {
+            apercu.textContent =
+              formaterPrix(palier.prixParGramme) + "/g — Sous-total : " +
+              formaterPrix(grammes * palier.prixParGramme);
+          }
+        });
+
+        const boutonAjouter = document.createElement("button");
+        boutonAjouter.type = "button";
+        boutonAjouter.className = "ajouter";
+        boutonAjouter.textContent = "Ajouter au panier";
+
+        boutonAjouter.addEventListener("click", () => {
+          const grammes = Number(saisie.value);
+
+          if (!grammes || grammes <= 0) {
+            messageElement.textContent =
+              "Saisissez une quantité en grammes supérieure à zéro.";
+            saisie.focus();
+            return;
+          }
+
+          const palier = obtenirPalier(produit, grammes);
+
+          if (!palier) {
+            messageElement.textContent =
+              "Aucun tarif n’est configuré pour cette quantité.";
+            return;
+          }
+
+          panier[index] = (panier[index] || 0) + grammes;
+          saisie.value = "";
+          apercu.textContent = "Saisissez une quantité pour voir le prix.";
+          messageElement.textContent = "";
+          afficherPanier();
+        });
+
+        carte.append(titre, description, listeTarifs, label, saisie, apercu, boutonAjouter);
+        listeProduits.appendChild(carte);
+      });
+    }
+
+    function afficherPanier() {
+      contenuPanier.replaceChildren();
+
+      let total = 0;
+      let nombreDeProduits = 0;
+
+      Object.keys(panier).forEach(indexTexte => {
+        const index = Number(indexTexte);
+        const grammes = panier[index];
+        const produit = produits[index];
+
+        if (!produit || grammes <= 0) return;
+
+        const palier = obtenirPalier(produit, grammes);
+        if (!palier) return;
+
+        const sousTotal = grammes * palier.prixParGramme;
+        total += sousTotal;
+        nombreDeProduits += 1;
+
+        const ligne = document.createElement("div");
+        ligne.className = "ligne-panier";
+
+        const details = document.createElement("span");
+        details.textContent =
+          produit.nom + " — " +
+          grammes.toLocaleString("fr-FR") + " g × " +
+          formaterPrix(palier.prixParGramme) + "/g = " +
+          formaterPrix(sousTotal);
+
+        const boutonSupprimer = document.createElement("button");
+        boutonSupprimer.type = "button";
+        boutonSupprimer.className = "supprimer";
+        boutonSupprimer.textContent = "Retirer";
+        boutonSupprimer.setAttribute("aria-label", "Retirer " + produit.nom);
+        boutonSupprimer.addEventListener("click", () => {
+          delete panier[index];
+          afficherPanier();
+        });
+
+        ligne.append(details, boutonSupprimer);
+        contenuPanier.appendChild(ligne);
+      });
+
+      panierVide.hidden = nombreDeProduits > 0;
+      totalElement.textContent = "Total : " + formaterPrix(total);
+      boutonPartager.disabled = nombreDeProduits === 0;
+    }
+
+    function creerMessageCommande() {
+      const lignes = [
+        "Bonjour EL CASA, voici ma commande :",
+        ""
+      ];
+
+      let total = 0;
+
+      Object.keys(panier).forEach(indexTexte => {
+        const index = Number(indexTexte);
+        const grammes = panier[index];
+        const produit = produits[index];
+        const palier = obtenirPalier(produit, grammes);
+
+        if (!produit || !palier || grammes <= 0) return;
+
+        const sousTotal = grammes * palier.prixParGramme;
+        total += sousTotal;
+
+        lignes.push(
+          produit.nom + " — " +
+          grammes.toLocaleString("fr-FR") + " g × " +
+          formaterPrix(palier.prixParGramme) + "/g = " +
+          formaterPrix(sousTotal)
+        );
+      });
+
+      lignes.push("");
+      lignes.push("Total : " + formaterPrix(total));
+
+      return lignes.join("\n");
+    }
+
+    boutonPartager.addEventListener("click", async () => {
+      const texteCommande = creerMessageCommande();
+      messageElement.textContent = "";
+
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: "Commande EL CASA",
+            text: texteCommande
+          });
+
+          messageElement.textContent =
+            "Choisissez Signal, sélectionnez votre conversation, puis envoyez la commande.";
+        } catch (erreur) {
+          if (erreur.name !== "AbortError") {
+            messageElement.textContent =
+              "Le partage n’a pas pu s’ouvrir. Vous pouvez copier le texte de la commande.";
+          }
+        }
+      } else {
+        try {
+          await navigator.clipboard.writeText(texteCommande);
+          messageElement.textContent =
+            "Commande copiée. Ouvrez Signal, collez le message dans la conversation et envoyez-le.";
+        } catch (erreur) {
+          window.prompt("Copiez le texte de la commande :", texteCommande);
+        }
+      }
+    });
+
+    afficherProduits();
+    afficherPanier();
+  </script>
+</body>
+</html>
