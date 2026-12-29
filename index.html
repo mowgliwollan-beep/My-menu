@@ -111,7 +111,16 @@
       display: block;
     }
 
-    .pack-button .pack-price {
+    .pack-image {
+      display: block;
+      width: 100%;
+      height: 70px;
+      margin: 8px 0;
+      object-fit: cover;
+      border-radius: 6px;
+    }
+
+    .pack-price {
       margin-top: 5px;
       color: #72e8ff;
       font-size: .9rem;
@@ -201,6 +210,11 @@
       <div id="cart-items">Votre panier est vide.</div>
       <div id="total">Total : 0,00 €</div>
 
+      <p class="muted">
+        Destinataire Signal : <strong>@KASA.92</strong>.
+        Dans le menu de partage, choisissez Signal puis ce compte.
+      </p>
+
       <button id="share" type="button" disabled>
         Valider et partager la commande
       </button>
@@ -216,18 +230,30 @@
   <script>
     // Remplace les 0 par les prix réels des packs.
     // Chaque prix est le prix TOTAL du pack, pas un prix par gramme.
+    //
+    // Pour ajouter une photo à un pack :
+    // 1. Téléverse le fichier dans le dossier "images" du dépôt.
+    // 2. Remplace "" par son chemin, par exemple "images/or-1g.jpg".
+
     const packSizes = [1, 3, 5, 10, 50];
 
     const products = [
       {
-        name: "Or 24 carats",
-        description: "Or fin.",
+        name: "frozen",
+        description: "Frozen ",
         prices: {
-          1: 0,
+          1,4: 20,
           3: 0,
-          5: 0,
-          10: 0,
-          50: 0
+          5: 70,
+          10: 120,
+          50: 420
+        },
+        packImages: {
+          1: "",
+          3: "",
+          5: "",
+          10: "",
+          50: ""
         }
       },
       {
@@ -239,10 +265,18 @@
           5: 0,
           10: 0,
           50: 0
+        },
+        packImages: {
+          1: "",
+          3: "",
+          5: "",
+          10: "",
+          50: ""
         }
       }
     ];
 
+    const SIGNAL_ACCOUNT = "@KASA.92";
     const cart = {};
     const selectedPacks = {};
 
@@ -309,6 +343,21 @@
 
           const weight = document.createElement("span");
           weight.textContent = grams + " g";
+
+          const imagePath = product.packImages?.[grams] || "";
+
+          if (imagePath) {
+            const image = document.createElement("img");
+            image.src = imagePath;
+            image.alt = product.name + ", pack de " + grams + " g";
+            image.className = "pack-image";
+
+            image.addEventListener("error", () => {
+              image.remove();
+            });
+
+            packButton.appendChild(image);
+          }
 
           const price = document.createElement("span");
           price.className = "pack-price";
@@ -470,7 +519,12 @@
     }
 
     function createOrderText() {
-      const lines = ["Bonjour EL CASA, voici ma commande :", ""];
+      const lines = [
+        "Bonjour EL CASA, voici ma commande :",
+        "Compte Signal destinataire : " + SIGNAL_ACCOUNT,
+        ""
+      ];
+
       let total = 0;
 
       Object.entries(cart).forEach(([key, quantity]) => {
@@ -506,7 +560,8 @@
           });
 
           messageElement.textContent =
-            "Choisissez Signal dans le menu de partage, puis sélectionnez votre conversation.";
+            "Dans le menu de partage, choisissez Signal puis " +
+            SIGNAL_ACCOUNT + ".";
         } catch (error) {
           if (error.name !== "AbortError") {
             messageElement.textContent =
@@ -521,7 +576,8 @@
         try {
           await navigator.clipboard.writeText(orderText);
           messageElement.textContent =
-            "Commande copiée. Collez-la dans Signal et envoyez-la.";
+            "Commande copiée. Collez-la dans Signal et envoyez-la à " +
+            SIGNAL_ACCOUNT + ".";
         } catch {
           window.prompt("Copiez le texte de la commande :", orderText);
         }
