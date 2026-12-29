@@ -211,90 +211,132 @@
     var PRODUITS = [
       {
         id: "or",
-        name: " Frozen",
+        name: "Or 18 k",
         description: "Choisissez un pack et sa quantité.",
         packs: [
           {
             id: "or-1-5g",
-            name: "frozen 1, 4 g",
-            grams: 1.4,
-            price: 20,
+            name: "Pack 1,5 g",
+            grams: 1.5,
+            price: 150,
             image: "images/or-1-5g.jpg"
           },
           {
             id: "or-3g",
-            name: "frozen 2.8 g",
-            grams: 2.8,
-            price: 40,
+            name: "Pack 3 g",
+            grams: 3,
+            price: 300,
             image: "images/or-3g.jpg"
           },
           {
             id: "or-5g",
-            name: "frozen 5 g",
+            name: "Pack 5 g",
             grams: 5,
-            price: 70,
+            price: 500,
             image: ""
           },
           {
             id: "or-10g",
-            name: "frozen 10 g",
+            name: "Pack 10 g",
             grams: 10,
-            price: 120,
+            price: 1000,
             image: ""
           },
           {
             id: "or-50g",
-            name: "frozen 50 g",
+            name: "Pack 50 g",
             grams: 50,
-            price: 420,
+            price: 5000,
             image: ""
           }
         ]
       }
+      ,
       {
-
-       {
-        id: "or",
-        name: " californienne",
-        description: "Choisissez un pack et sa quantité.",
+        id: "categorie-2", // À MODIFIER : identifiant unique, sans espaces
+        name: "Nom de la catégorie 2", // À MODIFIER : nom affiché
+        description: "Description facultative.",
         packs: [
           {
-            id: "r-1-5g",
-            name: "Californienne 1,2 g",
-            grams: 1.2,
-            price: 20,
-            image: "images/or-1-5g.jpg"
+            id: "categorie-2-pack-1",
+            name: "Pack 1",
+            grams: 1,
+            price: 0, // À MODIFIER : prix du pack
+            image: "" // À MODIFIER : ex. "images/categorie-2-pack-1.jpg"
           },
           {
-            id: "r-3g",
-            name: "californienne  3 g",
+            id: "categorie-2-pack-2",
+            name: "Pack 2",
             grams: 3,
-            price: 50,
-            image: "images/or-3g.jpg"
-          },
+            price: 0,
+            image: ""
+          }
+        ]
+      },
+      {
+        id: "categorie-3",
+        name: "Nom de la catégorie 3",
+        description: "Description facultative.",
+        packs: [
           {
-            id: "r-5g",
-            name: "californienne 5 g",
-            grams: 5,
-            price: 70,
+            id: "categorie-3-pack-1",
+            name: "Pack 1",
+            grams: 1,
+            price: 0,
             image: ""
           },
           {
-            id: "r-10g",
-            name: "californienne 10 g",
-            grams: 10,
-            price: 120,
+            id: "categorie-3-pack-2",
+            name: "Pack 2",
+            grams: 3,
+            price: 0,
+            image: ""
+          }
+        ]
+      },
+      {
+        id: "categorie-4",
+        name: "Nom de la catégorie 4",
+        description: "Description facultative.",
+        packs: [
+          {
+            id: "categorie-4-pack-1",
+            name: "Pack 1",
+            grams: 1,
+            price: 0,
             image: ""
           },
           {
-            id: "or-50g",
-            name: "frozen 50 g",
-            grams: 50,
-            price: 420,
+            id: "categorie-4-pack-2",
+            name: "Pack 2",
+            grams: 3,
+            price: 0,
+            image: ""
+          }
+        ]
+      },
+      {
+        id: "categorie-5",
+        name: "Nom de la catégorie 5",
+        description: "Description facultative.",
+        packs: [
+          {
+            id: "categorie-5-pack-1",
+            name: "Pack 1",
+            grams: 1,
+            price: 0,
+            image: ""
+          },
+          {
+            id: "categorie-5-pack-2",
+            name: "Pack 2",
+            grams: 3,
+            price: 0,
             image: ""
           }
         ]
       }
+
       /*
       À MODIFIER : pour ajouter un autre produit, ajoute un objet ici,
       séparé du précédent par une virgule. Exemple de structure :
