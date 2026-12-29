@@ -7,7 +7,13 @@
   <title>EL CASA — Métaux précieux</title>
 
   <style>
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
 
     body {
       margin: 0;
@@ -17,7 +23,10 @@
       font: 16px Arial, sans-serif;
     }
 
-    main { max-width: 700px; margin: 0 auto; }
+    main {
+      max-width: 700px;
+      margin: 0 auto;
+    }
 
     header {
       padding: 30px 16px;
@@ -37,10 +46,17 @@
       text-shadow: 3px 3px 0 #54216e, 0 0 16px #ff4fa3;
     }
 
-    header p { color: #72e8ff; letter-spacing: .12em; }
-    h2 { color: #72e8ff; }
+    header p {
+      color: #72e8ff;
+      letter-spacing: .12em;
+    }
 
-    .product, #cart {
+    h2 {
+      color: #72e8ff;
+    }
+
+    .product,
+    #cart-view {
       margin: 14px 0;
       padding: 16px;
       border: 1px solid #ff75b955;
@@ -48,8 +64,14 @@
       background: #24113e;
     }
 
-    .product h3 { color: #ff87c4; }
-    .muted { color: #e4d9f2; line-height: 1.5; }
+    .product h3 {
+      color: #ff87c4;
+    }
+
+    .muted {
+      color: #e4d9f2;
+      line-height: 1.5;
+    }
 
     .pack-options {
       display: grid;
@@ -68,6 +90,12 @@
       cursor: pointer;
     }
 
+    button:focus-visible,
+    input:focus-visible {
+      outline: 2px solid #ff75b9;
+      outline-offset: 2px;
+    }
+
     .pack-button {
       min-height: 64px;
       background: #201344;
@@ -79,14 +107,20 @@
       box-shadow: 0 0 12px #ff4fa388;
     }
 
-    .pack-button span { display: block; }
+    .pack-button span {
+      display: block;
+    }
+
     .pack-button .pack-price {
       margin-top: 5px;
       color: #72e8ff;
       font-size: .9rem;
     }
 
-    label { display: block; margin: 12px 0 6px; }
+    label {
+      display: block;
+      margin: 12px 0 6px;
+    }
 
     input {
       width: 100%;
@@ -99,7 +133,10 @@
       font: inherit;
     }
 
-    .add { margin-top: 12px; }
+    .add {
+      display: block;
+      margin-top: 12px;
+    }
 
     .cart-row {
       display: flex;
@@ -108,6 +145,10 @@
       gap: 12px;
       padding: 10px 0;
       border-bottom: 1px solid #ff75b955;
+    }
+
+    .cart-row span {
+      line-height: 1.5;
     }
 
     #total {
@@ -125,8 +166,20 @@
       font-weight: bold;
     }
 
-    #share:disabled { opacity: .5; cursor: not-allowed; }
-    #message { min-height: 1.4em; color: #72e8ff; text-align: center; }
+    #share:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    #back-to-products {
+      margin-top: 12px;
+    }
+
+    #message {
+      min-height: 1.4em;
+      color: #72e8ff;
+      text-align: center;
+    }
   </style>
 </head>
 
@@ -137,25 +190,32 @@
       <p>MÉTAUX PRÉCIEUX</p>
     </header>
 
-    <p>Sélectionnez un pack, indiquez combien vous en souhaitez, puis ajoutez-le au panier.</p>
-
-    <section>
+    <section id="catalog-view">
+      <p>Sélectionnez un pack, indiquez combien vous en souhaitez, puis ajoutez-le au panier.</p>
       <h2>Nos produits</h2>
       <div id="products"></div>
     </section>
 
-    <section id="cart">
+    <section id="cart-view" hidden>
       <h2>Votre panier</h2>
       <div id="cart-items">Votre panier est vide.</div>
       <div id="total">Total : 0,00 €</div>
-      <button id="share" type="button" disabled>Préparer la commande pour Signal</button>
+
+      <button id="share" type="button" disabled>
+        Valider et partager la commande
+      </button>
+
       <p id="message" aria-live="polite"></p>
+
+      <button id="back-to-products" type="button">
+        Retour aux produits
+      </button>
     </section>
   </main>
 
   <script>
-    // Modifiez les prix ci-dessous. Chaque prix correspond au prix total d'un pack.
-    // Exemple : le prix indiqué pour le pack 3 g est le prix du pack entier.
+    // Remplace les 0 par les prix réels des packs.
+    // Chaque prix est le prix TOTAL du pack, pas un prix par gramme.
     const packSizes = [1, 3, 5, 10, 50];
 
     const products = [
@@ -183,16 +243,16 @@
       }
     ];
 
-    // Exemple de configuration :
-    // prices: { 1: 15, 3: 42, 5: 68, 10: 130, 50: 600 }
-
     const cart = {};
     const selectedPacks = {};
+
     const productsContainer = document.getElementById("products");
     const cartItems = document.getElementById("cart-items");
     const totalElement = document.getElementById("total");
     const shareButton = document.getElementById("share");
     const messageElement = document.getElementById("message");
+    const catalogView = document.getElementById("catalog-view");
+    const cartView = document.getElementById("cart-view");
 
     function money(amount) {
       return Number(amount).toLocaleString("fr-FR", {
@@ -201,11 +261,27 @@
       });
     }
 
+    function showCart() {
+      catalogView.hidden = true;
+      cartView.hidden = false;
+      renderCart();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.getElementById("back-to-products").addEventListener("click", () => {
+      cartView.hidden = true;
+      catalogView.hidden = false;
+      messageElement.textContent = "";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
     function renderProducts() {
       productsContainer.replaceChildren();
 
       products.forEach((product, productIndex) => {
-        selectedPacks[productIndex] = selectedPacks[productIndex] || 1;
+        if (selectedPacks[productIndex] === undefined) {
+          selectedPacks[productIndex] = packSizes[0];
+        }
 
         const card = document.createElement("article");
         card.className = "product";
@@ -217,37 +293,38 @@
         description.className = "muted";
         description.textContent = product.description;
 
-        const prompt = document.createElement("p");
-        prompt.className = "muted";
-        prompt.textContent = "Choisissez le poids du pack :";
+        const instruction = document.createElement("p");
+        instruction.className = "muted";
+        instruction.textContent = "Choisissez le poids du pack :";
 
-        const options = document.createElement("div");
-        options.className = "pack-options";
+        const packOptions = document.createElement("div");
+        packOptions.className = "pack-options";
 
         packSizes.forEach(grams => {
-          const button = document.createElement("button");
-          button.type = "button";
-          button.className = "pack-button";
-          button.dataset.product = productIndex;
-          button.dataset.grams = grams;
+          const packButton = document.createElement("button");
+          packButton.type = "button";
+          packButton.className = "pack-button";
+          packButton.dataset.product = String(productIndex);
+          packButton.dataset.grams = String(grams);
 
           const weight = document.createElement("span");
           weight.textContent = grams + " g";
 
           const price = document.createElement("span");
           price.className = "pack-price";
-          price.textContent = product.prices[grams] > 0
+          price.textContent = Number(product.prices[grams]) > 0
             ? money(product.prices[grams])
             : "Prix à définir";
 
-          button.append(weight, price);
-          button.addEventListener("click", () => {
+          packButton.append(weight, price);
+
+          packButton.addEventListener("click", () => {
             selectedPacks[productIndex] = grams;
             updateSelectedButtons(productIndex);
             updatePreview(productIndex);
           });
 
-          options.appendChild(button);
+          packOptions.appendChild(packButton);
         });
 
         const quantityLabel = document.createElement("label");
@@ -270,7 +347,9 @@
         addButton.className = "add";
         addButton.textContent = "Ajouter au panier";
 
-        quantityInput.addEventListener("input", () => updatePreview(productIndex));
+        quantityInput.addEventListener("input", () => {
+          updatePreview(productIndex);
+        });
 
         addButton.addEventListener("click", () => {
           const grams = selectedPacks[productIndex];
@@ -279,25 +358,36 @@
 
           if (!Number.isInteger(quantity) || quantity < 1) {
             messageElement.textContent = "Indiquez un nombre de packs valide.";
+            showCart();
             return;
           }
 
           if (!Number.isFinite(unitPrice) || unitPrice <= 0) {
             messageElement.textContent =
-              "Configurez d’abord le prix de ce pack dans le code.";
+              "Le prix de ce pack n’est pas encore configuré.";
+            showCart();
             return;
           }
 
-          const key = productIndex + "-" + grams;
-          cart[key] = (cart[key] || 0) + quantity;
+          const cartKey = productIndex + "-" + grams;
+          cart[cartKey] = (cart[cartKey] || 0) + quantity;
+
           messageElement.textContent = "";
-          renderCart();
+          showCart();
         });
 
-        card.append(title, description, prompt, options, quantityLabel,
-                    quantityInput, preview, addButton);
-        productsContainer.appendChild(card);
+        card.append(
+          title,
+          description,
+          instruction,
+          packOptions,
+          quantityLabel,
+          quantityInput,
+          preview,
+          addButton
+        );
 
+        productsContainer.appendChild(card);
         updateSelectedButtons(productIndex);
         updatePreview(productIndex);
       });
@@ -316,6 +406,8 @@
 
     function updatePreview(productIndex) {
       const card = document.querySelectorAll(".product")[productIndex];
+      if (!card) return;
+
       const grams = selectedPacks[productIndex];
       const quantity = Number(card.querySelector("input").value);
       const price = Number(products[productIndex].prices[grams]);
@@ -327,12 +419,14 @@
         preview.textContent = "Prix de ce pack à définir.";
       } else {
         preview.textContent =
-          quantity + " × " + grams + " g — Sous-total : " + money(quantity * price);
+          quantity + " × pack de " + grams + " g — Sous-total : " +
+          money(quantity * price);
       }
     }
 
     function renderCart() {
       cartItems.replaceChildren();
+
       let total = 0;
       let itemCount = 0;
 
@@ -345,7 +439,7 @@
         const subtotal = quantity * unitPrice;
 
         total += subtotal;
-        itemCount++;
+        itemCount += quantity;
 
         const row = document.createElement("div");
         row.className = "cart-row";
@@ -367,7 +461,9 @@
         cartItems.appendChild(row);
       });
 
-      if (itemCount === 0) cartItems.textContent = "Votre panier est vide.";
+      if (itemCount === 0) {
+        cartItems.textContent = "Votre panier est vide.";
+      }
 
       totalElement.textContent = "Total : " + money(total);
       shareButton.disabled = itemCount === 0;
@@ -385,42 +481,55 @@
         const subtotal = quantity * Number(product.prices[grams]);
 
         total += subtotal;
+
         lines.push(
           product.name + " — pack de " + grams + " g × " + quantity +
           " = " + money(subtotal)
         );
       });
 
-      lines.push("", "Total : " + money(total));
+      lines.push("");
+      lines.push("Total : " + money(total));
+
       return lines.join("\n");
     }
 
     shareButton.addEventListener("click", async () => {
-      const text = createOrderText();
+      const orderText = createOrderText();
       messageElement.textContent = "";
 
       if (navigator.share) {
         try {
-          await navigator.share({ title: "Commande EL CASA", text });
+          await navigator.share({
+            title: "Commande EL CASA",
+            text: orderText
+          });
+
           messageElement.textContent =
-            "Choisissez Signal, puis votre conversation et envoyez la commande.";
+            "Choisissez Signal dans le menu de partage, puis sélectionnez votre conversation.";
         } catch (error) {
           if (error.name !== "AbortError") {
             messageElement.textContent =
               "Le partage n’a pas pu s’ouvrir. Vous pouvez copier la commande.";
           }
         }
-      } else if (navigator.clipboard) {
+
+        return;
+      }
+
+      if (navigator.clipboard) {
         try {
-          await navigator.clipboard.writeText(text);
+          await navigator.clipboard.writeText(orderText);
           messageElement.textContent =
             "Commande copiée. Collez-la dans Signal et envoyez-la.";
         } catch {
-          window.prompt("Copiez le texte de la commande :", text);
+          window.prompt("Copiez le texte de la commande :", orderText);
         }
-      } else {
-        window.prompt("Copiez le texte de la commande :", text);
+
+        return;
       }
+
+      window.prompt("Copiez le texte de la commande :", orderText);
     });
 
     renderProducts();
